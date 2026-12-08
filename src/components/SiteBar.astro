@@ -1,28 +1,61 @@
 ---
 import Icon from './Icon.astro';
-import { site } from '../data/site';
+import { site, type Lang } from '../data/site';
+import { ui } from '../data/i18n';
 
 interface Props {
   home: string;
+  /** Language of the menu labels */
+  locale?: Lang;
   /** Language switch link; omitted on English-only pages. */
   lang?: { href: string; label: string; hreflang: string };
   whatsappLabel?: string;
 }
-const { home, lang, whatsappLabel = 'WhatsApp' } = Astro.props;
+const { home, locale = 'en', lang, whatsappLabel = 'WhatsApp' } = Astro.props;
+const t = ui[locale];
+const base = home.replace(/\/$/, '');
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const wa = `https://wa.me/${site.whatsapp}`;
+const menu = [
+  { href: `${base}/`, label: t.menu[0], icon: 'home', match: (u: string) => u === (base || '/') },
+  { href: `${base}/#posts`, label: t.menu[1], icon: 'sparkle', match: () => false },
+  { href: `${base}/#reviews`, label: t.menu[2], icon: 'quote', match: () => false },
+  { href: `${base}/healing-room/`, label: t.menu[3], icon: 'candle', match: (u: string) => u.endsWith('/healing-room') },
+  { href: `${base}/#about`, label: t.menu[4], icon: 'user', match: () => false },
+];
 ---
 
 <header class="topbar" data-topbar>
-  <div class="topbar__inner shell">
+  <div class="topbar__inner">
     <a href={home} class="wordmark" aria-label="Lasthope home">
-      <Icon name="flame" size={20} class="wordmark__flame" />
+      <svg class="wordmark__flame wordmark__flame--fill" viewBox="0 0 20 26" width="20" height="26" aria-hidden="true">
+        <defs><linearGradient id="wm-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b25a" /><stop offset="1" stop-color="#d9772b" /></linearGradient></defs>
+        <path fill="url(#wm-flame)" d="M10 1c1 4.2 6.8 7.4 6.8 14A6.8 6.8 0 0 1 3.2 15C3.2 11 5.6 9 6.8 6.4c.6 2.4 1.6 3.6 2.8 4.2C9.4 7.4 9.2 4.4 10 1Z" />
+        <path fill="#fff1cf" opacity=".85" d="M10 13.2c1.2 1.6 2.6 2.6 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.4 1.6-3.2.1.8.5 1.3 1 1.5-.2-1 0-2 0-2.9Z" />
+      </svg>
       <span>Lasthope</span>
     </a>
+    <nav class="menu" id="site-menu" aria-label={t.menuLabel} data-menu>
+      {
+        menu.map((m) => (
+          <a href={m.href} class="menu__link" aria-current={m.match(here) ? 'page' : undefined}>
+            <Icon name={m.icon} size={17} />
+            <span>{m.label}</span>
+          </a>
+        ))
+      }
+      <a href={wa} class="menu__link menu__link--book" target="_blank" rel="noopener">
+        <Icon name="calendar" size={17} />
+        <span>{t.menuBook}</span>
+      </a>
+    </nav>
     <div class="topbar__actions">
       {
         lang && (
-          <a href={lang.href} class="pill" hreflang={lang.hreflang} lang={lang.hreflang}>
+          <a href={lang.href} class="pill lang-pill" hreflang={lang.hreflang} lang={lang.hreflang}>
             <Icon name="globe" size={16} />
             {lang.label}
+            <svg class="lang-pill__chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>
           </a>
         )
       }
@@ -30,9 +63,13 @@ const { home, lang, whatsappLabel = 'WhatsApp' } = Astro.props;
         <Icon name="moon2" size={20} class="icon-moon" />
         <Icon name="sun" size={20} class="icon-sun" />
       </button>
-      <a href={`https://wa.me/${site.whatsapp}`} class="icon-btn" aria-label={whatsappLabel} target="_blank" rel="noopener">
+      <a href={wa} class="icon-btn" aria-label={whatsappLabel} target="_blank" rel="noopener">
         <Icon name="chat" size={22} />
       </a>
+      <a href={wa} class="book-btn" target="_blank" rel="noopener">{t.menuBook}</a>
+      <button class="icon-btn menu-btn" aria-label={t.menuLabel} aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+        <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
     </div>
   </div>
 </header>
@@ -48,6 +85,16 @@ const { home, lang, whatsappLabel = 'WhatsApp' } = Astro.props;
     } catch {}
     document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = next === 'light' ? '#fbf7f0' : '#07050c';
   });
+  // Mobile menu
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menuEl = document.querySelector('[data-menu]');
+  const setMenu = (open: boolean) => {
+    menuBtn?.setAttribute('aria-expanded', String(open));
+    menuEl?.classList.toggle('is-open', open);
+  };
+  menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  menuEl?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
   // Header background once scrolled
   const topbar = document.querySelector('[data-topbar]');
   const onScroll = () => topbar?.classList.toggle('is-scrolled', scrollY > 8);

@@ -145,7 +145,7 @@ const jsonLd = {
     }
 
     <section class="author">
-      <span class="author__avatar">R</span>
+      <span class="author__avatar">{site.avatar ? <img src={site.avatar} alt="" width="128" height="128" loading="lazy" /> : 'R'}</span>
       <div>
         <p class="author__name">{site.name.en}</p>
         <p class="author__bio">

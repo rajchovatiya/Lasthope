@@ -1,0 +1,255 @@
+[
+  {
+    "key": "love",
+    "label": {
+      "en": "Love",
+      "hi": "प्यार"
+    },
+    "icon": "heart",
+    "cover": "/images/highlights/love.webp",
+    "stories": [
+      {
+        "type": "image",
+        "src": "/images/posts/love-spell-get-ex-back.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/soulmate-connection-spell.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/come-to-me-spell.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/binding-reconciliation-spell.mp4",
+        "poster": "/videos/binding-reconciliation-spell.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/love-obsession-commitment-spell.webp"
+      }
+    ]
+  },
+  {
+    "key": "reviews",
+    "label": {
+      "en": "Reviews",
+      "hi": "रिव्यू"
+    },
+    "icon": "quote",
+    "cover": "/images/highlights/reviews.webp",
+    "stories": [
+      {
+        "type": "image",
+        "src": "/images/reviews/review-tarot-reading.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/reviews/review-result-time.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/reviews/review-third-party-removal.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/reviews/review-unblock-communication.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/reviews/review-fall-in-love.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/reviews/review-growth-job-spell.webp"
+      }
+    ]
+  },
+  {
+    "key": "rituals",
+    "label": {
+      "en": "Rituals",
+      "hi": "अनुष्ठान"
+    },
+    "icon": "candle",
+    "cover": "/images/highlights/rituals.webp",
+    "stories": [
+      {
+        "type": "video",
+        "src": "/videos/lasthope-candles-ritual.mp4",
+        "poster": "/videos/lasthope-candles-ritual.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/cord-cutting-full-moon.mp4",
+        "poster": "/videos/cord-cutting-full-moon.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/karmic-connection-binding.mp4",
+        "poster": "/videos/karmic-connection-binding.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/butterfly-spell-good-energy.mp4",
+        "poster": "/videos/butterfly-spell-good-energy.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/love-healing-ritual.mp4",
+        "poster": "/videos/love-healing-ritual.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/stories/third-party-removal-spell.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/stories/job-growth-promotion-spell.webp"
+      }
+    ]
+  },
+  {
+    "key": "tarot",
+    "label": {
+      "en": "Tarot",
+      "hi": "टैरो"
+    },
+    "icon": "tarot",
+    "cover": "/images/highlights/tarot.webp",
+    "stories": [
+      {
+        "type": "image",
+        "src": "/images/stories/tarot-reading-love-question.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/stories/tarot-session-ask-question.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/reviews/review-tarot-reading.webp"
+      }
+    ]
+  },
+  {
+    "key": "spells",
+    "label": {
+      "en": "Spells",
+      "hi": "स्पेल"
+    },
+    "icon": "sparkle",
+    "cover": "/images/highlights/spells.webp",
+    "stories": [
+      {
+        "type": "image",
+        "src": "/images/posts/love-magic-spell.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/come-to-me-spell.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/crush-attraction-spell.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/cord-cutting-spell-altar.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/third-party-removal-skull-candle.webp"
+      }
+    ]
+  },
+  {
+    "key": "healing",
+    "label": {
+      "en": "Healing",
+      "hi": "हीलिंग"
+    },
+    "icon": "moon",
+    "cover": "/images/highlights/healing.webp",
+    "stories": [
+      {
+        "type": "video",
+        "src": "/videos/butterfly-spell-good-energy.mp4",
+        "poster": "/videos/butterfly-spell-good-energy.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/love-healing-ritual.mp4",
+        "poster": "/videos/love-healing-ritual.webp"
+      },
+      {
+        "type": "video",
+        "src": "/videos/cord-cutting-full-moon.mp4",
+        "poster": "/videos/cord-cutting-full-moon.webp"
+      }
+    ]
+  },
+  {
+    "key": "live",
+    "label": {
+      "en": "Live",
+      "hi": "लाइव"
+    },
+    "icon": "video",
+    "cover": "/images/highlights/live.webp",
+    "stories": [
+      {
+        "type": "image",
+        "src": "/images/stories/love-spell-session-roses.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/stories/live-session-candles-roses.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/booking-available-candles.webp"
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/lasthope-candle-ritual-2.webp"
+      }
+    ]
+  },
+  {
+    "key": "about",
+    "label": {
+      "en": "About",
+      "hi": "परिचय"
+    },
+    "icon": "user",
+    "cover": "/images/highlights/about.webp",
+    "stories": [
+      {
+        "type": "image",
+        "src": "/images/posts/lasthope-candle-altar.webp",
+        "caption": {
+          "en": "Namaste, I’m Rajesh — tarot reader and spellcaster. For more than 10 years I have helped people heal love, marriage and relationships.",
+          "hi": "नमस्ते, मैं राजेश हूँ — टैरो रीडर और स्पेलकास्टर। 10 से ज़्यादा वर्षों से मैं प्यार, शादी और रिश्तों को ठीक करने में लोगों की मदद कर रहा हूँ।"
+        }
+      },
+      {
+        "type": "image",
+        "src": "/images/stories/live-session-candles-roses.webp",
+        "caption": {
+          "en": "Every ritual is done personally, on my altar, with your name and your intention.",
+          "hi": "हर अनुष्ठान मैं ख़ुद, अपनी वेदी पर, आपके नाम और आपके संकल्प के साथ करता हूँ।"
+        }
+      },
+      {
+        "type": "image",
+        "src": "/images/posts/booking-available-candles.webp",
+        "caption": {
+          "en": "Share your situation on WhatsApp: +91-7096651852",
+          "hi": "अपनी स्थिति व्हाट्सऐप पर बताइए: +91-7096651852"
+        }
+      }
+    ]
+  }
+]
