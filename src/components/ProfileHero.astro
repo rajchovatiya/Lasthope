@@ -1,0 +1,748 @@
+---
+/* Profile hero — laid out in design pixels (1228 wide) and scaled with --u on desktop;
+   stacks into one centred column on tablets and phones. */
+import { site, type Lang } from '../data/site';
+import { ui } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  room: string;
+}
+const { lang, room } = Astro.props;
+const t = ui[lang];
+const name = site.name[lang];
+const wa = `https://wa.me/${site.whatsapp}`;
+const tel = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+
+// Scalloped "verified" seal
+const seal = Array.from({ length: 32 }, (_, i) => {
+  const r = i % 2 ? 9.2 : 11;
+  const a = (i / 32) * Math.PI * 2;
+  return `${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`;
+}).join(' ');
+
+// Mandala line art: rings of petals
+const petals = (cx: number, cy: number, rings: [number, number, number, number][]) =>
+  rings.flatMap(([n, dist, rx, ry]) =>
+    Array.from({ length: n }, (_, i) => ({ cx, cy: cy - dist, rx, ry, rot: (i * 360) / n + (n % 2 ? 0 : 180 / n), ocx: cx, ocy: cy })),
+  );
+const ringA = petals(160, 160, [
+  [10, 128, 20, 30],
+  [10, 112, 12, 20],
+]);
+const ringB = petals(120, 120, [
+  [8, 70, 18, 34],
+  [8, 44, 12, 22],
+]);
+---
+
+<section class="hero" id="about" aria-labelledby="profile-name">
+  <div class="hero__stage">
+    <svg class="hero__mandala hero__mandala--corner" viewBox="0 0 240 240" aria-hidden="true">
+      {ringB.map((p) => <ellipse cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} transform={`rotate(${p.rot} ${p.ocx} ${p.ocy})`} />)}
+      <circle cx="120" cy="120" r="22" /><circle cx="120" cy="120" r="12" />
+    </svg>
+    <svg class="hero__mandala hero__mandala--low" viewBox="0 0 240 240" aria-hidden="true">
+      {ringB.map((p) => <ellipse cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} transform={`rotate(${p.rot} ${p.ocx} ${p.ocy})`} />)}
+    </svg>
+
+    <img class="hero__art" src="/images/hero-art.webp" alt="" width="512" height="762" aria-hidden="true" />
+
+    <div class="hero__portrait">
+      <svg class="hero__mandala hero__mandala--halo" viewBox="0 0 320 320" aria-hidden="true">
+        {ringA.map((p) => <ellipse cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} transform={`rotate(${p.rot} ${p.ocx} ${p.ocy})`} />)}
+      </svg>
+      <svg class="hero__moons" viewBox="0 0 172 34" aria-hidden="true">
+        <circle cx="4" cy="30" r="2" />
+        <circle cx="17" cy="25" r="2.4" />
+        <path d="M33 13a7 7 0 1 1 0 14 9 9 0 0 0 0-14Z" />
+        <path d="M56 8a8 8 0 1 1 0 16 10 10 0 0 0 0-16Z" />
+        <circle cx="86" cy="11" r="10.5" class="hero__full" />
+        <path d="M116 8a8 8 0 1 0 0 16 10 10 0 0 1 0-16Z" />
+        <path d="M139 13a7 7 0 1 0 0 14 9 9 0 0 1 0-14Z" />
+        <circle cx="155" cy="25" r="2.4" />
+        <circle cx="168" cy="30" r="2" />
+      </svg>
+      <div class="hero__photo">
+        {site.avatar ? <img src={site.avatar} alt={name} width="320" height="320" /> : <span aria-hidden="true">R</span>}
+      </div>
+    </div>
+
+    <div class="hero__text">
+      <h1 id="profile-name" class="hero__h1">
+        <span class="hero__title">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" /></svg>{site.title[lang]}
+        </span>
+        <span class="hero__name">
+          {site.shortName[lang]}
+          <svg class="hero__seal" viewBox="0 0 24 24" role="img" aria-label={t.verified}>
+            <polygon points={seal} />
+            <path d="M7.6 12.2l3 3 5.8-6" />
+          </svg>
+        </span>
+      </h1>
+
+      <p class="hero__roles">
+        {t.heroRoles.map((r, i) => <>{i > 0 && <i class="hero__dot" aria-hidden="true"></i>}<span>{r}</span></>)}
+      </p>
+
+      <p class="hero__tagline">{t.tagline}</p>
+
+      <ul class="hero__stats">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2" /></svg>
+          <span><strong>{site.stats.years}</strong><small>{t.heroStats[0]}</small></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" /><path d="M15 5.2a3.4 3.4 0 0 1 0 6.6M17.5 14.6c2 .7 3.4 2.4 4 4.9" /></svg>
+          <span><strong>{site.stats.clients}</strong><small>{t.heroStats[1]}</small></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z" /></svg>
+          <span><strong>{site.stats.reviews}</strong><small>{t.heroStats[2]}</small></span>
+        </li>
+      </ul>
+
+      <div class="hero__actions">
+        <a href={room} class="hero__btn hero__btn--room">
+          <svg class="hero__lotus" viewBox="0 0 32 24" aria-hidden="true"><path d="M16 3c2.3 2.6 3.4 5.4 3.4 8.4 0 3.5-1.4 6.3-3.4 8-2-1.7-3.4-4.5-3.4-8C12.6 8.4 13.7 5.6 16 3Z" /><path d="M12.9 18.6C9.8 18.2 6.4 16 4.5 12.3c3-.6 5.8.1 8 1.8M19.1 18.6c3.1-.4 6.5-2.6 8.4-6.3-3-.6-5.8.1-8 1.8" /><path d="M3 20.5c3.4 1.4 8 1.3 13-.2 5 1.5 9.6 1.6 13 .2" /></svg>
+          <span>{t.enterRoom}</span>
+          <svg class="hero__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6l6 6-6 6" /></svg>
+        </a>
+        <a href={wa} class="hero__btn hero__btn--light" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12Z" /><path d="M9 10.2c.3 1.9 2.2 3.9 4.2 4.4l1.2-1.2 1.8.9c-.2 1-1 1.7-2 1.6-3.4-.4-6.4-3.4-6.8-6.8-.1-1 .6-1.8 1.6-2l.9 1.8Z" /></svg>
+          <span>{t.heroWa}</span>
+        </a>
+      </div>
+
+      <p class="hero__call">
+        {t.callPrompt}
+        <a href={tel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3.5 5.5a2 2 0 0 1 2-2Z" /></svg>
+          {site.phone}
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --ink: #2a0b0a;
+    --ink-2: #4a2d29;
+    --ink-3: #75594f;
+    --gold-ink: #a8703c;
+    --gold-icon: #b57834;
+    --maroon: #5a1431;
+    position: relative;
+    container-type: inline-size;
+    color: var(--ink);
+  }
+  .hero__stage {
+    --u: min(1px, 100cqw / 1228);
+    position: relative;
+    max-width: 1228px;
+    height: calc(var(--u) * 432);
+    margin-inline: auto;
+  }
+
+  /* line-art mandalas */
+  .hero__mandala {
+    position: absolute;
+    fill: none;
+    stroke: #d9b48a;
+    stroke-width: 0.9;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .hero__mandala--corner {
+    left: calc(var(--u) * -130);
+    top: calc(var(--u) * -110);
+    width: calc(var(--u) * 250);
+    height: calc(var(--u) * 250);
+    opacity: 0.35;
+  }
+  .hero__mandala--low {
+    left: calc(var(--u) * -20);
+    bottom: calc(var(--u) * -150);
+    width: calc(var(--u) * 260);
+    height: calc(var(--u) * 260);
+    opacity: 0.22;
+  }
+  .hero__mandala--halo {
+    left: calc(var(--u) * -64);
+    top: calc(var(--u) * -64);
+    width: calc(var(--u) * 370);
+    height: calc(var(--u) * 370);
+    opacity: 0.3;
+  }
+
+  /* artwork on the right */
+  .hero__art {
+    position: absolute;
+    right: calc(var(--u) * 2);
+    top: calc(var(--u) * 2);
+    width: calc(var(--u) * 320);
+    height: calc(var(--u) * 476);
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(0deg, transparent 0, #000 8%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(0deg, transparent 0, #000 8%);
+    mask-composite: intersect;
+  }
+
+  /* portrait */
+  .hero__portrait {
+    position: absolute;
+    left: calc(var(--u) * 126);
+    top: calc(var(--u) * 116);
+    width: calc(var(--u) * 241);
+    height: calc(var(--u) * 241);
+  }
+  .hero__moons {
+    position: absolute;
+    left: calc(var(--u) * 34);
+    top: calc(var(--u) * -64);
+    width: calc(var(--u) * 172);
+    height: calc(var(--u) * 34);
+    fill: #d6974a;
+    overflow: visible;
+  }
+  .hero__full {
+    fill: #d99a45;
+    filter: drop-shadow(0 0 4px rgba(240, 170, 80, 0.6));
+  }
+  .hero__photo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    padding: calc(var(--u) * 4);
+    background: linear-gradient(160deg, #f8dca0, #d9a24f 40%, #f3cf8a 70%, #c58b3d);
+    box-shadow: 0 0 0 1px rgba(255, 240, 210, 0.8), 0 18px 40px -14px rgba(190, 120, 50, 0.55), 0 0 60px -10px rgba(255, 200, 120, 0.5);
+  }
+  .hero__photo img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .hero__photo span {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 50%;
+    background: #2b1838;
+    color: #f7e2b0;
+    font: italic 600 calc(var(--u) * 90) 'Cormorant Garamond', serif;
+  }
+
+  /* text column */
+  .hero__text {
+    position: absolute;
+    left: calc(var(--u) * 446);
+    top: calc(var(--u) * 30);
+    width: calc(var(--u) * 470);
+  }
+  .hero__h1 {
+    margin: 0;
+    display: grid;
+    font-weight: 400;
+  }
+  .hero__title {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 2);
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-size: calc(var(--u) * 24);
+    line-height: calc(var(--u) * 30);
+    color: var(--gold-ink);
+  }
+  .hero__title svg {
+    width: calc(var(--u) * 9);
+    height: calc(var(--u) * 9);
+    margin-top: calc(var(--u) * -8);
+    fill: currentColor;
+  }
+  .hero__name {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 14);
+    margin-top: calc(var(--u) * -4);
+    font-family: var(--serif);
+    font-size: calc(var(--u) * 62);
+    font-weight: 700;
+    line-height: calc(var(--u) * 66);
+    letter-spacing: 0.005em;
+    color: var(--ink);
+  }
+  .hero__seal {
+    width: calc(var(--u) * 30);
+    height: calc(var(--u) * 30);
+    margin-top: calc(var(--u) * -6);
+  }
+  .hero__seal polygon {
+    fill: #d48f40;
+  }
+  .hero__seal path {
+    fill: none;
+    stroke: #fff6e6;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hero__roles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--u) * 6) calc(var(--u) * 12);
+    margin: calc(var(--u) * 12) 0 0;
+    font-size: calc(var(--u) * 15);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+  }
+  .hero__dot {
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 5);
+    border-radius: 50%;
+    background: #d39a52;
+  }
+
+  .hero__stats {
+    display: inline-flex;
+    margin: calc(var(--u) * 22) 0 0;
+    padding: calc(var(--u) * 14) calc(var(--u) * 6) calc(var(--u) * 14) calc(var(--u) * 20);
+    list-style: none;
+    border-radius: calc(var(--u) * 18);
+    background: linear-gradient(180deg, rgba(255, 250, 243, 0.9), rgba(250, 238, 224, 0.9));
+    box-shadow: 0 0 0 1px #f0dfcc inset, 0 14px 30px -20px rgba(150, 90, 40, 0.45);
+  }
+  .hero__stats li {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--u) * 12);
+    padding-right: calc(var(--u) * 24);
+  }
+  .hero__stats li + li {
+    padding-left: calc(var(--u) * 24);
+    border-left: 1px solid #ead8c6;
+  }
+  .hero__stats svg {
+    flex: none;
+    width: calc(var(--u) * 26);
+    height: calc(var(--u) * 26);
+    margin-top: calc(var(--u) * 4);
+    fill: none;
+    stroke: var(--gold-icon);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hero__stats strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: calc(var(--u) * 28);
+    font-weight: 700;
+    line-height: calc(var(--u) * 30);
+    font-variant-numeric: lining-nums;
+    color: var(--ink);
+  }
+  .hero__stats small {
+    display: block;
+    margin-top: calc(var(--u) * 2);
+    font-size: calc(var(--u) * 12.5);
+    font-weight: 500;
+    line-height: calc(var(--u) * 14);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .hero__tagline {
+    max-width: calc(var(--u) * 490);
+    margin: calc(var(--u) * 18) 0 0;
+    text-wrap: balance;
+    padding-left: calc(var(--u) * 16);
+    border-left: calc(var(--u) * 3) solid #e2b06d;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-size: calc(var(--u) * 27);
+    line-height: calc(var(--u) * 34);
+    color: #561f18;
+  }
+
+  .hero__actions {
+    position: relative;
+    margin-top: calc(var(--u) * 26);
+    display: flex;
+    gap: calc(var(--u) * 19);
+  }
+  .hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 12);
+    height: calc(var(--u) * 46);
+    padding: 0 calc(var(--u) * 16);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 15.5);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .hero__btn:hover {
+    transform: translateY(-2px);
+  }
+  .hero__btn svg {
+    flex: none;
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hero__btn--room {
+    width: calc(var(--u) * 302);
+    font-weight: 500;
+    color: #fbeee2;
+    background:
+      radial-gradient(60% 120% at 40% 0%, rgba(150, 50, 90, 0.55), transparent 70%),
+      linear-gradient(180deg, #6f1c3c 0%, #561331 50%, #3e0a25 100%);
+    box-shadow: 0 12px 26px -12px rgba(70, 8, 36, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  }
+  .hero__btn--room .hero__lotus {
+    width: calc(var(--u) * 30);
+    height: calc(var(--u) * 24);
+    color: #e2b170;
+    stroke-width: 1.3;
+  }
+  .hero__btn--room .hero__arrow {
+    color: #f0c27f;
+    stroke-width: 2;
+  }
+  .hero__btn--light {
+    font-weight: 500;
+    color: var(--ink);
+    background: linear-gradient(180deg, #fffcf8, #fcf2e8);
+    box-shadow: 0 0 0 1px #eed7bd inset, 0 10px 22px -12px rgba(150, 90, 40, 0.5);
+  }
+  .hero__btn--light {
+    padding: 0 calc(var(--u) * 24);
+  }
+  .hero__btn--light svg {
+    color: var(--ink);
+  }
+  .hero__btn--light svg {
+    color: #25a35a;
+  }
+
+  .hero__call {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 8);
+    margin: calc(var(--u) * 16) 0 0;
+    font-size: calc(var(--u) * 14);
+    color: var(--ink-3);
+  }
+  .hero__call a {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 6);
+    font-weight: 700;
+    color: #a9662a;
+  }
+  .hero__call svg {
+    width: calc(var(--u) * 16);
+    height: calc(var(--u) * 16);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  /* Devanagari needs a little more room above the name */
+  :global([data-lang='hi']) .hero__name {
+    margin-top: calc(var(--u) * 8);
+    line-height: calc(var(--u) * 72);
+  }
+
+  /* Dark theme: same layout, night colours */
+  :global([data-theme='dark']) .hero {
+    --ink: #f6ead6;
+    --ink-2: #e2d3bd;
+    --ink-3: #b3a28c;
+    --gold-ink: #e6c07b;
+  }
+  :global([data-theme='dark']) .hero__roles {
+    background: rgba(255, 244, 222, 0.07);
+  }
+  :global([data-theme='dark']) .hero__tagline {
+    color: #f3cf96;
+  }
+  :global([data-theme='dark']) .hero__stats li + li {
+    border-color: rgba(230, 192, 123, 0.2);
+  }
+  :global([data-theme='dark']) .hero__btn--light {
+    color: var(--ink);
+    background: rgba(255, 244, 222, 0.06);
+    box-shadow: 0 0 0 1px rgba(230, 192, 123, 0.25) inset;
+  }
+  :global([data-theme='dark']) .hero__btn--light svg {
+    color: var(--gold-ink);
+  }
+  :global([data-theme='dark']) .hero__art {
+    filter: brightness(0.72) saturate(1.1);
+    -webkit-mask-image: radial-gradient(75% 60% at 62% 55%, #000 35%, transparent 78%);
+    mask-image: radial-gradient(75% 60% at 62% 55%, #000 35%, transparent 78%);
+  }
+
+  /* Tablets and phones: one centred column */
+  @media (max-width: 1099px) {
+    .hero {
+      margin-top: 0;
+    }
+    .hero__stage {
+      --u: 1px;
+      height: auto;
+      display: grid;
+      justify-items: center;
+      padding: 30px 16px 10px;
+      text-align: center;
+    }
+    .hero__mandala--corner,
+    .hero__mandala--low {
+      display: none;
+    }
+    .hero__art {
+      top: 0;
+      right: 0;
+      width: 200px;
+      height: 300px;
+      opacity: 0.35;
+    }
+    .hero__portrait {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 180px;
+      height: 180px;
+      margin-top: 40px;
+    }
+    .hero__mandala--halo {
+      left: -48px;
+      top: -48px;
+      width: 276px;
+      height: 276px;
+    }
+    .hero__moons {
+      left: 18px;
+      top: -48px;
+      width: 144px;
+      height: 28px;
+    }
+    .hero__text {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 100%;
+      max-width: 560px;
+      margin-top: 22px;
+      display: grid;
+      justify-items: center;
+    }
+    .hero__h1,
+    .hero__title,
+    .hero__name {
+      justify-content: center;
+      justify-items: center;
+    }
+    .hero__name {
+      font-size: 52px;
+      line-height: 56px;
+    }
+    .hero__roles {
+      justify-content: center;
+    }
+    .hero__stats {
+      justify-content: center;
+      text-align: left;
+    }
+    .hero__call {
+      justify-content: center;
+    }
+    .hero__stats li {
+      padding-right: 14px;
+      gap: 8px;
+    }
+    .hero__stats li + li {
+      padding-left: 14px;
+    }
+    .hero__tagline {
+      padding-left: 0;
+      border-left: 0;
+      font-size: 24px;
+      line-height: 30px;
+    }
+    .hero__actions {
+      position: static;
+      left: auto;
+      margin-top: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .hero__btn--room {
+      width: 100%;
+      max-width: 360px;
+    }
+    .hero__btn--light {
+      width: 100%;
+      max-width: 360px;
+    }
+  }
+  @media (max-width: 520px) {
+    .hero__stats small {
+      white-space: normal;
+      font-size: 11px;
+    }
+    .hero__stats strong {
+      font-size: 22px;
+    }
+    .hero__stats svg {
+      display: none;
+    }
+  }
+
+  /* Phones: Instagram-style header — photo left, name + stats right, details below */
+  @media (max-width: 767px) {
+    .hero__stage {
+      grid-template-columns: 96px 1fr;
+      column-gap: 18px;
+      justify-items: stretch;
+      align-items: center;
+      padding: 2px 16px 6px;
+      text-align: left;
+    }
+    .hero__art,
+    .hero__moons,
+    .hero__mandala--halo {
+      display: none;
+    }
+    .hero__portrait {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      align-self: center;
+      width: 96px;
+      height: 96px;
+      margin-top: 4px;
+    }
+    .hero__photo {
+      padding: 3px;
+    }
+    .hero__text {
+      display: contents;
+    }
+    .hero__h1 {
+      grid-column: 2;
+      grid-row: 1;
+      justify-items: start;
+      justify-content: start;
+      align-self: end;
+    }
+    .hero__title,
+    .hero__name {
+      justify-content: flex-start;
+    }
+    .hero__title {
+      font-size: 16px;
+      line-height: 20px;
+    }
+    .hero__name {
+      gap: 8px;
+      margin-top: 0;
+      font-size: 34px;
+      line-height: 38px;
+    }
+    .hero__seal {
+      width: 20px;
+      height: 20px;
+      margin-top: -2px;
+    }
+    .hero__stats {
+      grid-column: 2;
+      grid-row: 2;
+      justify-content: flex-start;
+      gap: 20px;
+      margin: 8px 0 0;
+      padding: 0;
+      align-self: start;
+      background: none;
+      box-shadow: none;
+    }
+    .hero__stats li,
+    .hero__stats li + li {
+      padding: 0;
+      border: 0;
+    }
+    .hero__stats svg {
+      display: none;
+    }
+    .hero__stats strong {
+      font-size: 21px;
+      line-height: 22px;
+    }
+    .hero__stats small {
+      font-size: 10.5px;
+      white-space: normal;
+      max-width: 72px;
+    }
+    .hero__roles {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      margin-top: 16px;
+      justify-content: flex-start;
+      font-size: 13px;
+      gap: 4px 9px;
+    }
+    .hero__tagline {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: 12px;
+      padding-left: 12px;
+      border-left: 3px solid #e2b06d;
+      font-size: 20px;
+      line-height: 26px;
+    }
+    .hero__actions {
+      grid-column: 1 / -1;
+      grid-row: 5;
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .hero__btn--light {
+      max-width: none;
+    }
+    .hero__call {
+      grid-column: 1 / -1;
+      grid-row: 6;
+      justify-content: center;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+    .hero__btn {
+      height: 44px;
+      font-size: 14.5px;
+    }
+    .hero__btn--room {
+      max-width: none;
+    }
+  }
+</style>

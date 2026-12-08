@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
 import SiteBar from './SiteBar.astro';
+import HealingBanner from './HealingBanner.astro';
+import ProfileHero from './ProfileHero.astro';
 import { site, posts, type Lang } from '../data/site';
 import { ui, prefix } from '../data/i18n';
 import { highlights } from '../data/highlights';
@@ -17,7 +19,6 @@ const wa = `https://wa.me/${site.whatsapp}`;
 const room = `${p}/healing-room/`;
 const otherLang = lang === 'en' ? '/hi/' : '/';
 
-const tel = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 // Stories, flattened for the viewer script
 const storyData = highlights.map((h) => ({
   label: h.label[lang],
@@ -63,66 +64,15 @@ const jsonLd = {
 <Base lang={lang} title={t.metaTitle} description={t.metaDesc} path="/" jsonLd={jsonLd}>
   <SiteBar
     home={`${p}/`}
+    locale={lang}
     lang={{ href: otherLang, label: t.langSwitch, hreflang: lang === 'en' ? 'hi' : 'en' }}
     whatsappLabel={t.whatsapp}
   />
 
-  <main class="shell">
-    <!-- ── Profile ─────────────────────────────── -->
-    <section class="profile" aria-labelledby="profile-name">
-      <div class="avatar">
-        <div class="avatar__halo" aria-hidden="true"></div>
-        <div class="avatar__ring" aria-hidden="true"></div>
-        <div class="avatar__img">
-          {site.avatar ? <img src={site.avatar} alt={name} width="320" height="320" /> : <span aria-hidden="true">R</span>}
-        </div>
-      </div>
+  <main>
+    <ProfileHero lang={lang} room={room} />
 
-      <div class="profile__main">
-        <div class="profile__handle">
-          <h1 id="profile-name">
-            <span class="profile__title">{site.title[lang]}</span>
-            <span class="profile__name">{site.shortName[lang]}</span>
-          </h1>
-          <span class="seal" title="Lasthope"><Icon name="seal" size={20} /></span>
-        </div>
-        <p class="profile__at">@{site.handle}</p>
-
-        <ul class="stats">
-          <li><strong>{site.stats.years}</strong><span>{t.statYears}</span></li>
-          <li><strong>{site.stats.clients}</strong><span>{t.statClients}</span></li>
-          <li><strong>{site.stats.reviews}</strong><span>{t.statReviews}</span></li>
-        </ul>
-      </div>
-
-      <div class="bio">
-        <p class="bio__category">{t.role}</p>
-        <p class="bio__tagline">{t.tagline}</p>
-        <ul class="bio__list">
-          <li><Icon name="sparkle" size={14} />{t.services}</li>
-          <li><Icon name="seal" size={14} />{t.bio}</li>
-          <li><Icon name="pin" size={14} />{t.location}</li>
-          <li>
-            <Icon name="phone" size={14} />
-            <a href={tel} class="bio__phone">{site.phone}</a>
-          </li>
-        </ul>
-      </div>
-
-      <div class="actions">
-        <a href={room} class="btn btn--gold">
-          <Icon name="flame" size={18} />
-          <span>{t.enterRoom}</span>
-        </a>
-        <a href={wa} class="btn btn--ghost" target="_blank" rel="noopener">
-          <Icon name="chat" size={18} /><span>{t.whatsapp}</span>
-        </a>
-        <a href={wa} class="btn btn--ghost" target="_blank" rel="noopener">
-          <Icon name="calendar" size={18} /><span>{t.book}</span>
-        </a>
-      </div>
-    </section>
-
+  <div class="hl-wrap">
     <!-- ── Highlights ──────────────────────────── -->
     <nav class="highlights" aria-label="Highlights">
       {
@@ -130,32 +80,22 @@ const jsonLd = {
           <button class="highlight" data-highlight={i}>
             <span class="highlight__ring">
               <span class="highlight__inner">
-                <Icon name={h.icon} size={26} />
+                <img src={h.cover} alt="" width="120" height="120" loading="eager" decoding="async" />
               </span>
+              <span class="highlight__badge"><Icon name={h.icon} size={12} /></span>
             </span>
             <span class="highlight__label">{h.label[lang]}</span>
           </button>
         ))
       }
     </nav>
+  </div>
+
+  <div class="shell">
+
 
     <!-- ── Healing Room invitation ─────────────── -->
-    <a href={room} class="room-card" aria-labelledby="room-title">
-      <span class="room-card__scene" aria-hidden="true">
-        <span class="scene__glow"></span>
-        <span class="candle">
-          <span class="candle__flame"><span class="candle__core"></span></span>
-          <span class="candle__wick"></span>
-          <span class="candle__body"></span>
-        </span>
-      </span>
-      <span class="room-card__text">
-        <span class="eyebrow">{t.roomEyebrow}</span>
-        <span class="room-card__title" id="room-title">{t.roomTitle}</span>
-        <span class="room-card__sub">{t.roomText}</span>
-      </span>
-      <span class="room-card__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
-    </a>
+    <HealingBanner href={room} eyebrow={t.roomEyebrow} title={t.roomTitle} text={t.roomText} cta={t.roomCta} />
 
     <!-- ── What's on your heart (dropdown) ─────── -->
     <details class="heart-select" name="heart">
@@ -239,6 +179,7 @@ const jsonLd = {
         }
       </ul>
     </section>
+  </div>
   </main>
 
   <footer class="footer shell">
@@ -299,7 +240,7 @@ const jsonLd = {
               </div>
               <div class="slide__body">
                 <div class="slide__head">
-                  <span class="mini-avatar">R</span>
+                  <span class="mini-avatar">{site.avatar ? <img src={site.avatar} alt="" width="68" height="68" /> : 'R'}</span>
                   <span>
                     <strong>{site.handle}</strong>
                     <small>{name}</small>
@@ -338,7 +279,7 @@ const jsonLd = {
     <div class="stories__frame" data-story-frame>
       <div class="stories__bars" data-bars></div>
       <div class="stories__head">
-        <span class="mini-avatar">R</span>
+        <span class="mini-avatar">{site.avatar ? <img src={site.avatar} alt="" width="68" height="68" /> : 'R'}</span>
         <span class="stories__who">
           <strong>{site.handle}</strong>
           <small data-story-label></small>
