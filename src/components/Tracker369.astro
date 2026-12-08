@@ -1,0 +1,108 @@
+---
+// Interactive 369 practice tracker. Everything is stored only on the visitor's phone.
+const sessions = [
+  { key: 'm', label: 'Morning', count: 3, hint: 'Write it 3 times' },
+  { key: 'a', label: 'Afternoon', count: 6, hint: 'Write it 6 times' },
+  { key: 'n', label: 'Night', count: 9, hint: 'Write it 9 times' },
+];
+---
+
+<section class="t369" data-t369 aria-labelledby="t369-title">
+  <div class="t369__head">
+    <p class="t369__eyebrow">Try it now · Saved only on your phone</p>
+    <h2 id="t369-title">Your 369 tracker</h2>
+  </div>
+
+  <label class="t369__wish">
+    <span>Your intention</span>
+    <textarea data-wish rows="2" maxlength="160" placeholder="e.g. Rahul and I are back together, and our love is calm and strong."></textarea>
+  </label>
+
+  <div class="t369__rows">
+    {
+      sessions.map((s) => (
+        <div class="t369__row" data-session={s.key}>
+          <div class="t369__label">
+            <strong>{s.label}</strong>
+            <small>{s.hint}</small>
+          </div>
+          <div class="t369__dots">
+            {Array.from({ length: s.count }, (_, k) => (
+              <button class="t369__dot" data-dot={k} aria-label={`${s.label} ${k + 1}`}>
+                <span>{k + 1}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="t369__foot">
+    <p class="t369__day"><b data-days>0</b> day(s) completed · goal <b>33</b></p>
+    <p class="t369__done" data-done hidden>Today is complete. Close your eyes, say thank you, and let it go. ✨</p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-t369]');
+  if (root) {
+    // Move the tracker into the article where the author placed <div data-widget="369">
+    const slot = document.querySelector('[data-widget="369"]');
+    if (slot) slot.replaceWith(root);
+
+    const KEY = 'lasthope-369';
+    type Store = { wish?: string; days?: Record<string, Record<string, number>> };
+    const load = (): Store => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    const save = (v: Store) => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(v));
+      } catch {}
+    };
+    const today = () => new Date().toLocaleDateString('en-CA');
+    const totals: Record<string, number> = { m: 3, a: 6, n: 9 };
+    let st = load();
+    st.days ??= {};
+
+    const wish = root.querySelector<HTMLTextAreaElement>('[data-wish]')!;
+    wish.value = st.wish ?? '';
+    wish.addEventListener('input', () => {
+      st.wish = wish.value;
+      save(st);
+    });
+
+    const isComplete = (d: Record<string, number> = {}) => Object.keys(totals).every((k) => (d[k] ?? 0) >= totals[k]);
+    const paint = () => {
+      const d = st.days![today()] ?? {};
+      root.querySelectorAll<HTMLElement>('[data-session]').forEach((row) => {
+        const done = d[row.dataset.session!] ?? 0;
+        row.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot, k) => dot.classList.toggle('on', k < done));
+        row.classList.toggle('complete', done >= totals[row.dataset.session!]);
+      });
+      root.querySelector('[data-days]')!.textContent = String(Object.values(st.days!).filter(isComplete).length);
+      root.querySelector<HTMLElement>('[data-done]')!.hidden = !isComplete(d);
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-session]').forEach((row) =>
+      row.querySelectorAll<HTMLButtonElement>('[data-dot]').forEach((dot) =>
+        dot.addEventListener('click', () => {
+          const k = Number(dot.dataset.dot);
+          const day = (st.days![today()] ??= {});
+          const cur = day[row.dataset.session!] ?? 0;
+          // Tap the next dot to count up; tap the last filled dot to undo
+          day[row.dataset.session!] = k < cur ? k : k + 1;
+          save(st);
+          navigator.vibrate?.(10);
+          paint();
+        }),
+      ),
+    );
+    paint();
+  }
+</script>

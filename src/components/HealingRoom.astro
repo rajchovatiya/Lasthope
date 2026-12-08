@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import '../styles/room.css';
+import { site, type Lang } from '../data/site';
+import { prefix } from '../data/i18n';
+import { rituals, angelPrayer } from '../data/rituals';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = prefix(lang);
+
+const s = {
+  en: {
+    metaTitle: 'Free Healing Room — Candle Ritual & Switchwords for Lost Love | Lasthope',
+    metaDesc:
+      'Light a candle for you and your partner, chant love switchwords and say an angel prayer in the free Lasthope Healing Room. A guided 7-minute ritual by Rajesh.',
+    home: 'Lasthope',
+    sound: 'Sound',
+    introEyebrow: 'Free · 7 minutes · Private',
+    introTitle: 'The Healing Room',
+    introText: 'Find a quiet place. Put on your earphones if you can. For the next few minutes, this space is only for you and your heart.',
+    enter: 'Enter the room',
+    chooseTitle: 'What’s on your heart?',
+    chooseText: 'Choose what you are going through.',
+    namesTitle: 'Whose names shall we write on your candle?',
+    namesText: 'The names stay only on your phone. They are never sent anywhere.',
+    you: 'Your name',
+    partner: 'Your partner’s name',
+    namesCta: 'Write on the candle',
+    lightTitle: 'Light your candle',
+    lightText: 'Press and hold the wick until the flame catches.',
+    lightHold: 'Hold',
+    breatheTitle: 'Breathe with the flame',
+    breatheIn: 'Breathe in',
+    breatheHold: 'Hold',
+    breatheOut: 'Breathe out',
+    skip: 'Skip',
+    chantTitle: 'Chant your switchwords',
+    chantText: 'Say the words slowly, aloud or in your mind. Tap the bead after each chant.',
+    tap: 'Tap after each chant',
+    prayerTitle: 'Angel prayer',
+    prayerText: 'Place your hand on your heart and read slowly, aloud.',
+    amen: 'And so it is',
+    doneTitle: 'Your candle is burning',
+    doneText: 'Your intention is set. Let the candle hold it for you tonight — and come back tomorrow to continue.',
+    day: 'Day',
+    of: 'of 7',
+    waCta: 'Talk to Rajesh on WhatsApp',
+    waMsg: 'Hi Rajesh, I just did the Healing Room ritual for “{label}”. I would like personal guidance.',
+    again: 'Choose another ritual',
+    backHome: 'Back to profile',
+    helpline: 'Feeling hopeless? You are not alone — call Tele-MANAS 14416 (free, 24×7).',
+    and: '&',
+    aboutTitle: 'How the Healing Room works',
+    about: [
+      'The Lasthope Healing Room is a free, guided candle ritual for anyone going through heartbreak, separation or loneliness. It was created by Rajesh, who has guided people through love and relationship problems for more than 10 years.',
+      'You choose what is on your heart, write your name and your partner’s name on a candle, and light it. Then you breathe with the flame, chant love switchwords on a mala counter, and read an angel prayer with your hand on your heart.',
+      'Switchwords are short words that focus the mind on one intention. Repeated with calm breathing, they help you move from panic to peace — and a calm heart attracts, while a desperate one pushes away.',
+      'Do the ritual once a day for 7 days. If you want a personal reading or ritual for your situation, you can talk to Rajesh on WhatsApp.',
+    ],
+    aboutList: 'Rituals in the Healing Room',
+  },
+  hi: {
+    metaTitle: 'मुफ़्त हीलिंग रूम — खोए प्यार के लिए दीया अनुष्ठान और स्विचवर्ड्स | लास्टहोप',
+    metaDesc:
+      'मुफ़्त लास्टहोप हीलिंग रूम में अपने और अपने साथी के लिए दीया जलाइए, प्रेम स्विचवर्ड्स जपिए और देवदूत प्रार्थना कीजिए। राजेश द्वारा 7 मिनट का निर्देशित अनुष्ठान।',
+    home: 'Lasthope',
+    sound: 'आवाज़',
+    introEyebrow: 'मुफ़्त · 7 मिनट · पूरी तरह निजी',
+    introTitle: 'हीलिंग रूम',
+    introText: 'कोई शांत जगह ढूँढिए। हो सके तो ईयरफ़ोन लगा लीजिए। अगले कुछ मिनट यह जगह सिर्फ़ आपके और आपके दिल के लिए है।',
+    enter: 'रूम में प्रवेश करें',
+    chooseTitle: 'आपके दिल में क्या है?',
+    chooseText: 'आप जिस दौर से गुज़र रहे हैं, उसे चुनिए।',
+    namesTitle: 'आपके दीये पर किनके नाम लिखें?',
+    namesText: 'नाम सिर्फ़ आपके फ़ोन में रहते हैं। ये कहीं भेजे नहीं जाते।',
+    you: 'आपका नाम',
+    partner: 'आपके साथी का नाम',
+    namesCta: 'दीये पर लिखिए',
+    lightTitle: 'अपना दीया जलाइए',
+    lightText: 'बत्ती को दबाकर रखिए, जब तक लौ न जल उठे।',
+    lightHold: 'दबाए रखें',
+    breatheTitle: 'लौ के साथ साँस लीजिए',
+    breatheIn: 'साँस अंदर',
+    breatheHold: 'रोकिए',
+    breatheOut: 'साँस बाहर',
+    skip: 'आगे बढ़ें',
+    chantTitle: 'अपने स्विचवर्ड्स जपिए',
+    chantText: 'शब्दों को धीरे-धीरे बोलिए, ज़ोर से या मन में। हर जाप के बाद मनका दबाइए।',
+    tap: 'हर जाप के बाद दबाइए',
+    prayerTitle: 'देवदूत प्रार्थना',
+    prayerText: 'दिल पर हाथ रखिए और धीरे-धीरे, ज़ोर से पढ़िए।',
+    amen: 'तथास्तु',
+    doneTitle: 'आपका दीया जल रहा है',
+    doneText: 'आपका संकल्प हो चुका है। आज रात दीये को इसे संभालने दीजिए — और कल आगे बढ़ने के लिए फिर आइए।',
+    day: 'दिन',
+    of: '/ 7',
+    waCta: 'राजेश से व्हाट्सऐप पर बात करें',
+    waMsg: 'नमस्ते राजेश, मैंने अभी “{label}” के लिए हीलिंग रूम अनुष्ठान किया। मुझे व्यक्तिगत मार्गदर्शन चाहिए।',
+    again: 'दूसरा अनुष्ठान चुनें',
+    backHome: 'प्रोफ़ाइल पर वापस',
+    helpline: 'निराश महसूस कर रहे हैं? आप अकेले नहीं हैं — Tele-MANAS 14416 पर कॉल करें (मुफ़्त, 24×7)।',
+    and: '&',
+    aboutTitle: 'हीलिंग रूम कैसे काम करता है',
+    about: [
+      'लास्टहोप हीलिंग रूम एक मुफ़्त, निर्देशित दीया अनुष्ठान है — उन सबके लिए जो दिल टूटने, जुदाई या अकेलेपन से गुज़र रहे हैं। इसे राजेश ने बनाया है, जो 10 से ज़्यादा वर्षों से प्यार और रिश्तों की समस्याओं में लोगों का मार्गदर्शन कर रहे हैं।',
+      'आप चुनते हैं कि आपके दिल में क्या है, दीये पर अपना और अपने साथी का नाम लिखते हैं, और उसे जलाते हैं। फिर लौ के साथ साँस लेते हैं, माला पर प्रेम स्विचवर्ड्स जपते हैं, और दिल पर हाथ रखकर देवदूत प्रार्थना पढ़ते हैं।',
+      'स्विचवर्ड्स छोटे शब्द होते हैं जो मन को एक संकल्प पर केंद्रित करते हैं। शांत साँसों के साथ दोहराने पर ये आपको घबराहट से शांति की ओर ले जाते हैं — शांत दिल आकर्षित करता है, बेचैन दिल दूर करता है।',
+      '7 दिन तक रोज़ एक बार यह अनुष्ठान कीजिए। अपनी स्थिति के लिए व्यक्तिगत रीडिंग या अनुष्ठान चाहिए तो राजेश से व्हाट्सऐप पर बात कीजिए।',
+    ],
+    aboutList: 'हीलिंग रूम के अनुष्ठान',
+  },
+}[lang];
+
+const config = {
+  lang,
+  wa: site.whatsapp,
+  rituals: rituals.map((r) => ({
+    key: r.key,
+    label: r.label[lang],
+    wax: r.wax,
+    switchwords: r.switchwords,
+    chants: r.chants,
+    intent: r.intent[lang],
+  })),
+  prayer: angelPrayer[lang],
+  s: {
+    breatheIn: s.breatheIn,
+    breatheHold: s.breatheHold,
+    breatheOut: s.breatheOut,
+    waMsg: s.waMsg,
+  },
+};
+---
+
+<Base lang={lang} title={s.metaTitle} description={s.metaDesc} path="/healing-room/" forceDark>
+  <div class="room" data-step="intro" data-room>
+    <!-- Top bar -->
+    <header class="room__bar">
+      <a href={`${p}/`} class="room__home" aria-label={s.backHome}>
+        <Icon name="left" size={20} />
+        <span>{s.home}</span>
+      </a>
+      <ol class="room__dots" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5, 6].map(() => <li></li>)}
+      </ol>
+      <button class="room__sound" data-sound aria-pressed="true" aria-label={s.sound}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path class="sound-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path>
+          <path class="sound-off" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- The altar: candle is always on screen -->
+    <div class="altar" data-altar>
+      <canvas class="smoke" data-smoke aria-hidden="true"></canvas>
+      <div class="altar__halo" aria-hidden="true"></div>
+      <div class="rc" data-candle>
+        <div class="rc__head">
+          <div class="flame" aria-hidden="true">
+            <span class="flame__glow"></span>
+            <span class="flame__outer"></span>
+            <span class="flame__inner"></span>
+            <span class="flame__core"></span>
+          </div>
+          <button class="wick" data-wick aria-label={s.lightTitle} tabindex="-1">
+            <svg class="wick__ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26"></circle></svg>
+            <span class="wick__thread"></span>
+            <span class="wick__hint">{s.lightHold}</span>
+          </button>
+        </div>
+        <div class="rc__body" data-body>
+          <span class="rc__pool" aria-hidden="true"></span>
+          <span class="rc__drip rc__drip--1" aria-hidden="true"></span>
+          <span class="rc__drip rc__drip--2" aria-hidden="true"></span>
+          <span class="rc__drip rc__drip--3" aria-hidden="true"></span>
+          <div class="engrave">
+            <span data-out="partner"></span>
+            <span class="engrave__heart" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 20.5s-7.8-4.7-7.8-10.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.8 2.5c0 5.9-7.8 10.6-7.8 10.6Z"></path></svg>
+            </span>
+            <span data-out="you"></span>
+          </div>
+        </div>
+      </div>
+      <div class="altar__plate" aria-hidden="true"></div>
+    </div>
+
+    <!-- Panels (one per step) -->
+    <div class="panels">
+      <section class="panel" data-panel="intro">
+        <p class="room-eyebrow">{s.introEyebrow}</p>
+        <h1 class="room-title">{s.introTitle}</h1>
+        <p class="room-text">{s.introText}</p>
+        <button class="rbtn" data-go="choose">
+          <Icon name="flame" size={18} /><span>{s.enter}</span>
+        </button>
+      </section>
+
+      <section class="panel" data-panel="choose">
+        <h2 class="room-title">{s.chooseTitle}</h2>
+        <p class="room-text">{s.chooseText}</p>
+        <div class="choices">
+          {
+            rituals.map((r) => (
+              <button class="choice" data-choose={r.key} style={`--c:${r.wax[1]}`}>
+                <span class="choice__dot" />
+                {r.label[lang]}
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="panel" data-panel="names">
+        <h2 class="room-title room-title--sm">{s.namesTitle}</h2>
+        <form class="names" data-names novalidate>
+          <label class="field">
+            <span>{s.you}</span>
+            <input name="you" autocomplete="given-name" maxlength="20" required />
+          </label>
+          <label class="field">
+            <span>{s.partner}</span>
+            <input name="partner" autocomplete="off" maxlength="20" required />
+          </label>
+          <p class="room-note"><Icon name="seal" size={14} />{s.namesText}</p>
+          <button class="rbtn" type="submit">
+            <Icon name="sparkle" size={18} /><span>{s.namesCta}</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="panel" data-panel="light">
+        <h2 class="room-title">{s.lightTitle}</h2>
+        <p class="room-text">{s.lightText}</p>
+      </section>
+
+      <section class="panel" data-panel="breathe">
+        <h2 class="room-title room-title--sm">{s.breatheTitle}</h2>
+        <div class="breath" data-breath>
+          <span class="breath__circle"></span>
+          <span class="breath__label" data-breath-label></span>
+        </div>
+        <button class="rlink" data-go="chant">{s.skip}</button>
+      </section>
+
+      <section class="panel" data-panel="chant">
+        <h2 class="room-title room-title--sm">{s.chantTitle}</h2>
+        <p class="switchwords" data-switchwords></p>
+        <button class="bead" data-bead aria-label={s.tap}>
+          <svg class="bead__ring" viewBox="0 0 120 120" aria-hidden="true" data-bead-ring></svg>
+          <span class="bead__count"><b data-count>0</b>/<span data-total>11</span></span>
+        </button>
+        <p class="room-note room-note--center">{s.chantText}</p>
+      </section>
+
+      <section class="panel" data-panel="prayer">
+        <h2 class="room-title room-title--sm">{s.prayerTitle}</h2>
+        <p class="room-note room-note--center">{s.prayerText}</p>
+        <div class="prayer" data-prayer></div>
+        <button class="rbtn" data-amen>
+          <span>🙏</span><span>{s.amen}</span>
+        </button>
+      </section>
+
+      <section class="panel" data-panel="done">
+        <h2 class="room-title">{s.doneTitle}</h2>
+        <p class="room-text">{s.doneText}</p>
+        <div class="streak">
+          <p><span>{s.day}</span> <b data-day>1</b> <span>{s.of}</span></p>
+          <ol data-streak>{[0, 1, 2, 3, 4, 5, 6].map(() => <li></li>)}</ol>
+        </div>
+        <a class="rbtn" data-wa target="_blank" rel="noopener">
+          <Icon name="chat" size={18} /><span>{s.waCta}</span>
+        </a>
+        <div class="done-links">
+          <button class="rlink" data-go="choose">{s.again}</button>
+          <a class="rlink" href={`${p}/`}>{s.backHome}</a>
+        </div>
+        <p class="room-help"><Icon name="heart" size={14} />{s.helpline}</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Readable content for Google and for anyone who scrolls -->
+  <article class="room-about">
+    <h2>{s.aboutTitle}</h2>
+    {s.about.map((para) => <p>{para}</p>)}
+    <h3>{s.aboutList}</h3>
+    <ul>
+      {rituals.map((r) => <li><a href={`?for=${r.key}`}>{r.label[lang]}</a></li>)}
+    </ul>
+  </article>
+
+  <script type="application/json" id="room-config" set:html={JSON.stringify(config)} />
+</Base>
+
+<script>
+  import { initRoom } from '../scripts/room';
+  initRoom();
+</script>

@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+import { site, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string; // path without language prefix, e.g. '/'
+  jsonLd?: object;
+  /** Always dark (the Healing Room). Otherwise the visitor can switch light/dark. */
+  forceDark?: boolean;
+  /** false for English-only pages (no Hindi version to point to) */
+  alternates?: boolean;
+  /** Social share image path */
+  image?: string;
+  type?: 'website' | 'article';
+}
+const { lang, title, description, path, jsonLd, forceDark = false, alternates = true, image, type = 'website' } = Astro.props;
+const enUrl = new URL(path, site.url).href;
+const hiUrl = new URL(`/hi${path}`, site.url).href;
+const canonical = lang === 'hi' ? hiUrl : enUrl;
+---
+
+<!doctype html>
+<html lang={lang === 'hi' ? 'hi-IN' : 'en'} data-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07050c" />
+    <script is:inline define:vars={{ forceDark }}>
+      // Pick the theme before the first paint: saved choice → phone setting → dark
+      (function () {
+        var t = 'dark';
+        if (!forceDark) {
+          try {
+            t = localStorage.getItem('lasthope-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          } catch (e) {}
+        }
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#fbf7f0' : '#07050c';
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      alternates && (
+        <>
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="hi" href={hiUrl} />
+          <link rel="alternate" hreflang="x-default" href={enUrl} />
+        </>
+      )
+    }
+
+    <meta property="og:type" content={type} />
+    {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+    <meta property="og:site_name" content="Lasthope" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap"
+    />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <canvas class="embers" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <slot />
+    <script>
+      // Slow rising embers — the "candlelit room" atmosphere.
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas.embers');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (canvas && !reduce) {
+        const ctx = canvas.getContext('2d')!;
+        let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const resize = () => {
+          w = canvas.width = innerWidth * dpr;
+          h = canvas.height = innerHeight * dpr;
+        };
+        resize();
+        addEventListener('resize', resize);
+        const count = innerWidth < 700 ? 22 : 40;
+        const make = (initial: boolean) => ({
+          x: Math.random() * w,
+          y: initial ? Math.random() * h : h + 20,
+          r: (Math.random() * 1.6 + 0.4) * dpr,
+          vy: (Math.random() * 0.35 + 0.15) * dpr,
+          sway: Math.random() * Math.PI * 2,
+          life: Math.random() * 0.5 + 0.3,
+        });
+        const embers = Array.from({ length: count }, () => make(true));
+        let visible = true;
+        document.addEventListener('visibilitychange', () => (visible = !document.hidden));
+        const tick = () => {
+          if (visible) {
+            ctx.clearRect(0, 0, w, h);
+            for (const e of embers) {
+              e.y -= e.vy;
+              e.sway += 0.012;
+              e.x += Math.sin(e.sway) * 0.25 * dpr;
+              const fade = Math.min(1, e.y / (h * 0.6));
+              const a = e.life * fade;
+              const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 4);
+              g.addColorStop(0, `rgba(255,214,150,${a})`);
+              g.addColorStop(0.4, `rgba(255,150,70,${a * 0.5})`);
+              g.addColorStop(1, 'rgba(255,120,40,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(e.x, e.y, e.r * 4, 0, Math.PI * 2);
+              ctx.fill();
+              if (e.y < -20) Object.assign(e, make(false));
+            }
+          }
+          requestAnimationFrame(tick);
+        };
+        tick();
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,188 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SiteBar from '../../components/SiteBar.astro';
+import Icon from '../../components/Icon.astro';
+import Tracker369 from '../../components/Tracker369.astro';
+import { site } from '../../data/site';
+import '../../styles/article.css';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+
+const url = new URL(`/blog/${post.id}/`, site.url).href;
+const words = (post.body ?? '').split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 200));
+const fmt = (date: Date) => date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const hasTracker = (post.body ?? '').includes('data-widget="369"');
+
+const all = await getCollection('blog');
+const related = [
+  ...d.related.map((id) => all.find((p) => p.id === id)).filter(Boolean),
+  ...all.filter((p) => p.id !== post.id && !d.related.includes(p.id)),
+].slice(0, 3) as CollectionEntry<'blog'>[];
+
+const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hi Rajesh, I read your guide "${d.title}" and I would like a personal reading.`)}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      headline: d.title,
+      description: d.description,
+      image: new URL(`${d.image}.webp`, site.url).href,
+      datePublished: d.published.toISOString(),
+      dateModified: (d.updated ?? d.published).toISOString(),
+      author: { '@type': 'Person', '@id': `${site.url}/#rajesh`, name: site.name.en, url: site.url },
+      publisher: { '@type': 'Organization', name: 'Lasthope', url: site.url },
+      mainEntityOfPage: url,
+      keywords: d.keywords.join(', '),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Lasthope', item: `${site.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${site.url}/blog/` },
+        { '@type': 'ListItem', position: 3, name: d.title, item: url },
+      ],
+    },
+    ...(d.faq.length
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+          },
+        ]
+      : []),
+  ],
+};
+---
+
+<Base
+  lang="en"
+  title={`${d.title} | Lasthope`}
+  description={d.description}
+  path={`/blog/${post.id}/`}
+  alternates={false}
+  image={`${d.image}.webp`}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <SiteBar home="/" />
+
+  <main class="article">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Lasthope</a>
+      <Icon name="right" size={12} />
+      <a href="/blog/">Blog</a>
+      <Icon name="right" size={12} />
+      <span>{d.category}</span>
+    </nav>
+
+    <header class="article__head">
+      <p class="article__cat">{d.category}</p>
+      <h1>{d.title}</h1>
+      <div class="byline">
+        <span class="mini-avatar">R</span>
+        <span>
+          <strong>{site.name.en}</strong>
+          <small>
+            <time datetime={d.published.toISOString()}>{fmt(d.published)}</time> · {minutes} min read
+          </small>
+        </span>
+      </div>
+    </header>
+
+    <figure class="article__hero">
+      <img src={`${d.image}.webp`} alt={d.imageAlt} width="1080" height="1350" fetchpriority="high" />
+    </figure>
+
+    <aside class="quick">
+      <p class="quick__label"><Icon name="sparkle" size={14} />Quick answer</p>
+      <p>{d.quickAnswer}</p>
+    </aside>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {hasTracker && <Tracker369 />}
+
+    <section class="cta-card">
+      <div>
+        <p class="cta-card__eyebrow">Free · 7 minutes</p>
+        <h2>Light a candle for your love</h2>
+        <p>Write both names on a candle, chant your switchwords and say an angel prayer in the Healing Room.</p>
+      </div>
+      <a href="/healing-room/" class="btn btn--gold"><Icon name="flame" size={18} /><span>Enter the Healing Room</span></a>
+    </section>
+
+    {
+      d.faq.length > 0 && (
+        <section class="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Frequently asked questions</h2>
+          {d.faq.map((f) => (
+            <details>
+              <summary>
+                {f.q}
+                <Icon name="right" size={16} />
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </section>
+      )
+    }
+
+    <section class="author">
+      <span class="author__avatar">R</span>
+      <div>
+        <p class="author__name">{site.name.en}</p>
+        <p class="author__bio">
+          Tarot reader and spellcaster with more than 10 years of experience helping people with love, marriage and
+          relationship problems.
+        </p>
+        <div class="author__actions">
+          <a href={wa} class="btn btn--gold btn--sm" target="_blank" rel="noopener"><Icon name="chat" size={16} /><span>Ask for a reading</span></a>
+          <a href="/" class="btn btn--ghost btn--sm"><span>View profile</span></a>
+        </div>
+      </div>
+    </section>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="rel-title">
+          <h2 id="rel-title">Read next</h2>
+          <div class="related__grid">
+            {related.map((r) => (
+              <a href={`/blog/${r.id}/`} class="related__card">
+                <img src={`${r.data.image}-tile.webp`} alt="" loading="lazy" width="480" height="600" />
+                <span class="related__cat">{r.data.category}</span>
+                <span class="related__title">{r.data.title}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <footer class="footer shell">
+    <p class="footer__help"><Icon name="heart" size={16} />Feeling hopeless? You are not alone — call Tele-MANAS 14416 (free, 24×7).</p>
+    <p class="footer__note">
+      Spiritual guidance and rituals are offered for emotional and spiritual well-being. Results differ for every person,
+      and nothing here replaces medical, legal or psychological advice.
+    </p>
+    <p class="footer__copy">© {new Date().getFullYear()} Lasthope · {site.name.en}</p>
+  </footer>
+</Base>

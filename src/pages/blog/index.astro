@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SiteBar from '../../components/SiteBar.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import '../../styles/article.css';
+
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.published - +a.data.published);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Lasthope — Love guides & remedies',
+  url: `${site.url}/blog/`,
+  author: { '@type': 'Person', '@id': `${site.url}/#rajesh`, name: site.name.en },
+};
+---
+
+<Base
+  lang="en"
+  title="Love Guides, Spells & Remedies | Lasthope by Tarot & Spellcaster Rajesh"
+  description="Step-by-step love guides and spiritual remedies — manifestation, switchwords, candle rituals and tarot — by Tarot & Spellcaster Rajesh."
+  path="/blog/"
+  alternates={false}
+  jsonLd={jsonLd}
+>
+  <SiteBar home="/" />
+  <main class="article article--wide">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Lasthope</a>
+      <Icon name="right" size={12} />
+      <span>Blog</span>
+    </nav>
+    <header class="article__head">
+      <p class="article__cat">Guides & remedies</p>
+      <h1>Love guides, spells &amp; remedies</h1>
+      <p class="blog-intro">Practical, step-by-step guides you can follow at home — written by {site.name.en}.</p>
+    </header>
+    <div class="blog-grid">
+      {
+        posts.map((p) => (
+          <a href={`/blog/${p.id}/`} class="blog-card">
+            <img src={`${p.data.image}-tile.webp`} alt={p.data.imageAlt} loading="lazy" width="480" height="600" />
+            <span class="blog-card__body">
+              <span class="related__cat">{p.data.category}</span>
+              <span class="blog-card__title">{p.data.title}</span>
+              <span class="blog-card__desc">{p.data.description}</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </main>
+</Base>

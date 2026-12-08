@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  home: string;
+  /** Language switch link; omitted on English-only pages. */
+  lang?: { href: string; label: string; hreflang: string };
+  whatsappLabel?: string;
+}
+const { home, lang, whatsappLabel = 'WhatsApp' } = Astro.props;
+---
+
+<header class="topbar" data-topbar>
+  <div class="topbar__inner shell">
+    <a href={home} class="wordmark" aria-label="Lasthope home">
+      <Icon name="flame" size={20} class="wordmark__flame" />
+      <span>Lasthope</span>
+    </a>
+    <div class="topbar__actions">
+      {
+        lang && (
+          <a href={lang.href} class="pill" hreflang={lang.hreflang} lang={lang.hreflang}>
+            <Icon name="globe" size={16} />
+            {lang.label}
+          </a>
+        )
+      }
+      <button class="icon-btn theme-btn" data-theme-toggle aria-label="Light / dark">
+        <Icon name="moon2" size={20} class="icon-moon" />
+        <Icon name="sun" size={20} class="icon-sun" />
+      </button>
+      <a href={`https://wa.me/${site.whatsapp}`} class="icon-btn" aria-label={whatsappLabel} target="_blank" rel="noopener">
+        <Icon name="chat" size={22} />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Light / dark switch (choice is remembered)
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('lasthope-theme', next);
+    } catch {}
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = next === 'light' ? '#fbf7f0' : '#07050c';
+  });
+  // Header background once scrolled
+  const topbar = document.querySelector('[data-topbar]');
+  const onScroll = () => topbar?.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>

@@ -1,0 +1,420 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import SiteBar from './SiteBar.astro';
+import { site, posts, type Lang } from '../data/site';
+import { ui, prefix } from '../data/i18n';
+import { highlights } from '../data/highlights';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const p = prefix(lang);
+const name = site.name[lang];
+const wa = `https://wa.me/${site.whatsapp}`;
+const room = `${p}/healing-room/`;
+const otherLang = lang === 'en' ? '/hi/' : '/';
+
+const tel = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+// Stories, flattened for the viewer script
+const storyData = highlights.map((h) => ({
+  label: h.label[lang],
+  stories: h.stories.map((st) => ({ type: st.type, src: st.src, poster: st.poster, caption: st.caption?.[lang] ?? '' })),
+}));
+const themeIcon: Record<string, string> = {
+  candle: 'candle',
+  tarot: 'tarot',
+  moon: 'moon',
+  rose: 'rose',
+  mantra: '',
+  review: 'quote',
+};
+
+const sameAs = Object.values(site.social).filter(Boolean);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: site.url,
+      name: 'Lasthope',
+      inLanguage: ['en', 'hi'],
+    },
+    {
+      '@type': 'Person',
+      '@id': `${site.url}/#rajesh`,
+      name: site.name.en,
+      alternateName: ['Rajesh', 'Lasthope', site.name.hi],
+      jobTitle: 'Tarot Reader and Spellcaster',
+      telephone: site.phone,
+      description: ui.en.metaDesc,
+      url: site.url,
+      ...(site.avatar && { image: new URL(site.avatar, site.url).href }),
+      ...(sameAs.length && { sameAs }),
+      knowsAbout: ['Spiritual healing', 'Tarot reading', 'Love rituals', 'Mantra chanting', 'Meditation'],
+    },
+  ],
+};
+---
+
+<Base lang={lang} title={t.metaTitle} description={t.metaDesc} path="/" jsonLd={jsonLd}>
+  <SiteBar
+    home={`${p}/`}
+    lang={{ href: otherLang, label: t.langSwitch, hreflang: lang === 'en' ? 'hi' : 'en' }}
+    whatsappLabel={t.whatsapp}
+  />
+
+  <main class="shell">
+    <!-- ── Profile ─────────────────────────────── -->
+    <section class="profile" aria-labelledby="profile-name">
+      <div class="avatar">
+        <div class="avatar__halo" aria-hidden="true"></div>
+        <div class="avatar__ring" aria-hidden="true"></div>
+        <div class="avatar__img">
+          {site.avatar ? <img src={site.avatar} alt={name} width="320" height="320" /> : <span aria-hidden="true">R</span>}
+        </div>
+      </div>
+
+      <div class="profile__main">
+        <div class="profile__handle">
+          <h1 id="profile-name">
+            <span class="profile__title">{site.title[lang]}</span>
+            <span class="profile__name">{site.shortName[lang]}</span>
+          </h1>
+          <span class="seal" title="Lasthope"><Icon name="seal" size={20} /></span>
+        </div>
+        <p class="profile__at">@{site.handle}</p>
+
+        <ul class="stats">
+          <li><strong>{site.stats.years}</strong><span>{t.statYears}</span></li>
+          <li><strong>{site.stats.clients}</strong><span>{t.statClients}</span></li>
+          <li><strong>{site.stats.reviews}</strong><span>{t.statReviews}</span></li>
+        </ul>
+      </div>
+
+      <div class="bio">
+        <p class="bio__category">{t.role}</p>
+        <p class="bio__tagline">{t.tagline}</p>
+        <ul class="bio__list">
+          <li><Icon name="sparkle" size={14} />{t.services}</li>
+          <li><Icon name="seal" size={14} />{t.bio}</li>
+          <li><Icon name="pin" size={14} />{t.location}</li>
+          <li>
+            <Icon name="phone" size={14} />
+            <a href={tel} class="bio__phone">{site.phone}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <a href={room} class="btn btn--gold">
+          <Icon name="flame" size={18} />
+          <span>{t.enterRoom}</span>
+        </a>
+        <a href={wa} class="btn btn--ghost" target="_blank" rel="noopener">
+          <Icon name="chat" size={18} /><span>{t.whatsapp}</span>
+        </a>
+        <a href={wa} class="btn btn--ghost" target="_blank" rel="noopener">
+          <Icon name="calendar" size={18} /><span>{t.book}</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── Highlights ──────────────────────────── -->
+    <nav class="highlights" aria-label="Highlights">
+      {
+        highlights.map((h, i) => (
+          <button class="highlight" data-highlight={i}>
+            <span class="highlight__ring">
+              <span class="highlight__inner">
+                <Icon name={h.icon} size={26} />
+              </span>
+            </span>
+            <span class="highlight__label">{h.label[lang]}</span>
+          </button>
+        ))
+      }
+    </nav>
+
+    <!-- ── Healing Room invitation ─────────────── -->
+    <a href={room} class="room-card" aria-labelledby="room-title">
+      <span class="room-card__scene" aria-hidden="true">
+        <span class="scene__glow"></span>
+        <span class="candle">
+          <span class="candle__flame"><span class="candle__core"></span></span>
+          <span class="candle__wick"></span>
+          <span class="candle__body"></span>
+        </span>
+      </span>
+      <span class="room-card__text">
+        <span class="eyebrow">{t.roomEyebrow}</span>
+        <span class="room-card__title" id="room-title">{t.roomTitle}</span>
+        <span class="room-card__sub">{t.roomText}</span>
+      </span>
+      <span class="room-card__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+    </a>
+
+    <!-- ── What's on your heart (dropdown) ─────── -->
+    <details class="heart-select" name="heart">
+      <summary>
+        <Icon name="heart" size={17} class="heart-select__icon" />
+        <span>{t.heartTitle}</span>
+        <Icon name="right" size={18} class="heart-select__chev" />
+      </summary>
+      <ul class="heart-select__list">
+        {
+          t.hearts.map(([key, label]) => (
+            <li>
+              <a href={`${room}?for=${key}`}>
+                <span>{label}</span>
+                <Icon name="arrow" size={15} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+
+    <!-- ── Tabs + grid ─────────────────────────── -->
+    <section id="posts" class="feed">
+      <div class="tabs" role="tablist" id="reviews">
+        <button role="tab" aria-selected="true" data-filter="all"><Icon name="grid" size={18} /><span>{t.tabs[0]}</span></button>
+        <button role="tab" aria-selected="false" data-filter="review"><Icon name="quote" size={18} /><span>{t.tabs[1]}</span></button>
+        <button role="tab" aria-selected="false" data-filter="video"><Icon name="video" size={18} /><span>{t.tabs[2]}</span></button>
+      </div>
+
+      <ul class="grid">
+        {
+          posts.map((post, i) => {
+            const TileTag = post.blog ? 'a' : 'button';
+            return (
+            <li data-type={post.type}>
+              <TileTag
+                class={`tile art art--${post.theme}`}
+                data-open={i}
+                aria-label={post.title[lang]}
+                href={post.blog}
+              >
+                {post.image ? (
+                  <img
+                    src={`${post.image}-tile.webp`}
+                    alt=""
+                    width="480"
+                    height="600"
+                    loading={i < 6 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                ) : post.type === 'review' ? (
+                  <span class="tile__review">
+                    <span class="stars" aria-hidden="true">
+                      {[0, 1, 2, 3, 4].map(() => <Icon name="star" size={12} fill />)}
+                    </span>
+                    <span class="tile__quote">{post.caption[lang]}</span>
+                    <span class="tile__author">— {post.author?.[lang]}</span>
+                  </span>
+                ) : (
+                  <span class="tile__art">
+                    {post.theme === 'mantra' ? <span class="om">ॐ</span> : <Icon name={themeIcon[post.theme]} size={52} />}
+                  </span>
+                )}
+                {post.type !== 'review' && !post.image && <span class="tile__title">{post.title[lang]}</span>}
+                {post.type === 'review' && post.image && (
+                  <span class="tile__stars stars" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map(() => <Icon name="star" size={11} fill />)}
+                  </span>
+                )}
+                <span class="tile__badge">
+                  {post.type === 'video' && <Icon name="play" size={16} fill />}
+                  {post.type === 'post' && <Icon name="stack" size={16} />}
+                  {post.type === 'review' && <Icon name="quote" size={16} />}
+                </span>
+                {post.sample && <span class="sample">{t.sample}</span>}
+              </TileTag>
+            </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <p class="footer__help"><Icon name="heart" size={16} />{t.helpline}</p>
+    <p class="footer__links"><a href="/blog/">{t.blogLink}</a></p>
+    <p class="footer__note">{t.disclaimer}</p>
+    <p class="footer__copy">© {new Date().getFullYear()} Lasthope · {name} · {t.rights}</p>
+  </footer>
+
+  <!-- ── Mobile bottom nav ───────────────────── -->
+  <nav class="dock" aria-label="Main">
+    <a href={`${p}/`} aria-current="page"><Icon name="home" size={22} /><span>{t.nav[0]}</span></a>
+    <a href="#reviews" data-dock-filter="review"><Icon name="quote" size={22} /><span>{t.nav[2]}</span></a>
+    <a href={room} class="dock__room" aria-label={t.nav[1]}>
+      <span class="dock__flame"><Icon name="flame" size={26} /></span>
+    </a>
+    <a href="#posts" data-dock-filter="video"><Icon name="video" size={22} /><span>{t.tabs[2]}</span></a>
+    <a href={wa} target="_blank" rel="noopener"><Icon name="chat" size={22} /><span>{t.nav[3]}</span></a>
+  </nav>
+
+  <!-- ── Post viewer ─────────────────────────── -->
+  <dialog class="viewer" aria-label="Posts">
+    <button class="viewer__close icon-btn" data-close aria-label={t.close}><Icon name="close" size={24} /></button>
+    <button class="viewer__nav viewer__nav--prev icon-btn" data-prev aria-label={t.prev}><Icon name="left" size={26} /></button>
+    <button class="viewer__nav viewer__nav--next icon-btn" data-next aria-label={t.next}><Icon name="right" size={26} /></button>
+    <div class="viewer__track">
+      {
+        posts.map((post) => (
+          <article class="slide" data-type={post.type}>
+            <div class="slide__card">
+              <div class={`slide__media art art--${post.theme}${post.image ? ' slide__media--story' : ''}`}>
+                {post.video ? (
+                  <video
+                    src={post.video}
+                    poster={`${post.image}.webp`}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-label={post.title[lang]}
+                  />
+                ) : post.image ? (
+                  <img src={`${post.image}.webp`} alt={post.title[lang]} loading="lazy" decoding="async" />
+                ) : post.type === 'review' ? (
+                  <span class="slide__bigquote">
+                    <Icon name="quote" size={56} />
+                  </span>
+                ) : (
+                  <span class="tile__art">
+                    {post.theme === 'mantra' ? <span class="om">ॐ</span> : <Icon name={themeIcon[post.theme]} size={96} />}
+                  </span>
+                )}
+                {post.type === 'video' && !post.video && (
+                  <span class="slide__play">
+                    <Icon name="play" size={30} fill />
+                  </span>
+                )}
+              </div>
+              <div class="slide__body">
+                <div class="slide__head">
+                  <span class="mini-avatar">R</span>
+                  <span>
+                    <strong>{site.handle}</strong>
+                    <small>{name}</small>
+                  </span>
+                </div>
+                {post.type === 'review' && (
+                  <span class="stars stars--lg" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map(() => <Icon name="star" size={16} fill />)}
+                  </span>
+                )}
+                <h3>{post.title[lang]}</h3>
+                {post.author && <p class="slide__author">— {post.author[lang]}</p>}
+                <p>{post.caption[lang]}</p>
+                {post.sample && <span class="sample sample--inline">{t.sample}</span>}
+                {post.blog ? (
+                  <a href={post.blog} class="btn btn--gold btn--sm slide__cta">
+                    <span>{t.readGuide}</span>
+                    <Icon name="arrow" size={16} />
+                  </a>
+                ) : (
+                  <a href={room} class="btn btn--gold btn--sm slide__cta">
+                    <Icon name="flame" size={16} />
+                    <span>{t.enterRoom}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </dialog>
+
+  <!-- ── Story viewer (highlights) ───────────── -->
+  <dialog class="stories" aria-label="Stories">
+    <div class="stories__frame" data-story-frame>
+      <div class="stories__bars" data-bars></div>
+      <div class="stories__head">
+        <span class="mini-avatar">R</span>
+        <span class="stories__who">
+          <strong>{site.handle}</strong>
+          <small data-story-label></small>
+        </span>
+        <button class="icon-btn" data-story-close aria-label={t.close}><Icon name="close" size={24} /></button>
+      </div>
+      <div class="stories__media" data-story-media></div>
+      <p class="stories__caption" data-story-caption hidden></p>
+      <button class="stories__tap stories__tap--prev" data-story-prev aria-label={t.prev}></button>
+      <button class="stories__tap stories__tap--next" data-story-next aria-label={t.next}></button>
+      <a class="stories__reply" href={wa} target="_blank" rel="noopener">
+        <span>{t.storyReply}</span>
+        <Icon name="chat" size={20} />
+      </a>
+    </div>
+  </dialog>
+  <script type="application/json" id="stories-data" set:html={JSON.stringify(storyData)} />
+</Base>
+
+<script>
+  import { initStories } from '../scripts/stories';
+  initStories();
+
+  // Tabs filter the grid (and the viewer, so swiping stays inside the tab)
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [data-filter]')];
+  const items = [...document.querySelectorAll<HTMLElement>('.grid > li')];
+  const slides = [...document.querySelectorAll<HTMLElement>('.slide')];
+  const setFilter = (f: string) => {
+    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.filter === f)));
+    const match = (el: HTMLElement) => f === 'all' || el.dataset.type === f;
+    items.forEach((el) => (el.hidden = !match(el)));
+    slides.forEach((el) => (el.hidden = !match(el)));
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter!)));
+  document.querySelectorAll<HTMLAnchorElement>('[data-dock-filter]').forEach((a) =>
+    a.addEventListener('click', () => setFilter(a.dataset.dockFilter!)),
+  );
+
+  // Post viewer — swipe left/right like a carousel
+  const viewer = document.querySelector<HTMLDialogElement>('dialog.viewer')!;
+  const track = viewer.querySelector<HTMLElement>('.viewer__track')!;
+  document.querySelectorAll<HTMLElement>('[data-open]').forEach((btn) =>
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      viewer.showModal();
+      document.documentElement.classList.add('no-scroll');
+      const slide = slides[Number(btn.dataset.open)];
+      track.scrollTo({ left: slide.offsetLeft, behavior: 'instant' });
+    }),
+  );
+  const close = () => viewer.close();
+  const videos = [...viewer.querySelectorAll<HTMLVideoElement>('video')];
+  viewer.addEventListener('close', () => {
+    document.documentElement.classList.remove('no-scroll');
+    videos.forEach((v) => v.pause());
+  });
+  // Play a clip only while its slide is on screen
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting && viewer.open) v.play().catch(() => {});
+        else v.pause();
+      }),
+    { root: track, threshold: 0.6 },
+  );
+  videos.forEach((v) => io.observe(v));
+  viewer.querySelector('[data-close]')!.addEventListener('click', close);
+  viewer.addEventListener('click', (e) => {
+    if (e.target === viewer || (e.target as HTMLElement).classList.contains('slide')) close();
+  });
+  const step = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+  viewer.querySelector('[data-prev]')!.addEventListener('click', () => step(-1));
+  viewer.querySelector('[data-next]')!.addEventListener('click', () => step(1));
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+</script>
